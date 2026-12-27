@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泰摩拉的幸運之塔｜奇物陳列櫃 1d100 強效版</title>
+<style>
+  :root {
+    --bg-dark: #0b1120;
+    --bg-card: #151e32;
+    --gold-light: #fde68a;
+    --gold-main: #f59e0b;
+    --gold-dark: #b45309;
+    --blue-accent: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    
+    /* 稀有度顏色 */
+    --rarity-none: #94a3b8;
+    --rarity-common: #38bdf8;
+    --rarity-uncommon: #4ade80;
+    --rarity-rare: #fbbf24;
+    --rarity-veryrare: #c084fc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: radial-gradient(circle at top, #1e293b 0%, var(--bg-dark) 80%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  header {
+    text-align: center;
+    max-width: 760px;
+    width: 100%;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .sound-toggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid var(--gold-dark);
+    color: var(--gold-light);
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .sound-toggle:hover {
+    background: rgba(245, 158, 11, 0.2);
+  }
+
+  h1 {
+    font-size: 1.9rem;
+    color: var(--gold-light);
+    text-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .cabinet-container {
+    background: var(--bg-card);
+    border: 2px solid var(--gold-dark);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 0 25px rgba(245, 158, 11, 0.1);
+    max-width: 760px;
+    width: 100%;
+    padding: 28px;
+    text-align: center;
+    position: relative;
+  }
+
+  .player-input-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .player-input-group label {
+    color: var(--gold-light);
+    font-weight: bold;
+    font-size: 0.95rem;
+  }
+
+  .player-input-group input {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 1rem;
+    width: 180px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .player-input-group input:focus {
+    border-color: var(--gold-main);
+  }
+
+  .dice-stage {
+    margin: 15px auto 25px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1e293b 0%, #090d16 100%);
+    border: 3px solid var(--gold-main);
+    box-shadow: 0 0 25px rgba(245, 158, 11, 0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .dice-stage.rolling {
+    animation: pulseGlow 0.4s infinite alternate;
+  }
+
+  @keyframes pulseGlow {
+    from { transform: scale(0.97); box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); }
+    to { transform: scale(1.04); box-shadow: 0 0 35px rgba(253, 230, 138, 0.8); }
+  }
+
+  .dice-label {
+    font-size: 0.75rem;
+    color: var(--gold-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .dice-number {
+    font-size: 3.4rem;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+    line-height: 1;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .btn-pray {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #0f172a;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1.15rem;
+    font-weight: 800;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .btn-pray:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(245, 158, 11, 0.65);
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  }
+
+  .btn-pray:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-reroll {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--blue-accent);
+    border: 1px solid var(--blue-accent);
+    padding: 14px 22px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-reroll:hover:not(:disabled) {
+    background: rgba(56, 189, 248, 0.3);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+  }
+
+  .result-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: left;
+    display: none;
+    animation: fadeIn 0.5s ease-out;
+    position: relative;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid #1e293b;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .item-name {
+    font-size: 1.4rem;
+    font-weight: 800;
+  }
+
+  .item-tags {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tag {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: bold;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .item-desc {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: #e2e8f0;
+    margin-bottom: 16px;
+  }
+
+  .item-desc ul {
+    margin-top: 8px;
+    padding-left: 20px;
+  }
+
+  .item-desc li {
+    margin-bottom: 6px;
+  }
+
+  .copy-btn {
+    background: #1e293b;
+    color: var(--gold-light);
+    border: 1px solid #475569;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: #334155;
+  }
+
+  .history-section {
+    max-width: 760px;
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 0 4px;
+  }
+
+  .history-header h3 {
+    font-size: 1.05rem;
+    color: var(--gold-light);
+  }
+
+  .clear-history {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .history-item {
+    background: rgba(21, 30, 50, 0.7);
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+
+  details {
+    max-width: 760px;
+    width: 100%;
+    margin-top: 20px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 12px 18px;
+  }
+
+  summary {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: bold;
+    user-select: none;
+  }
+
+  summary:hover {
+    color: var(--gold-light);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+
+  th, td {
+    padding: 8px;
+    border-bottom: 1px solid #1e293b;
+    text-align: left;
+  }
+
+  th {
+    color: var(--gold-light);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="sound-toggle" id="soundBtn" onclick="toggleSound()">🔊 音效：開啟</button>
+  <h1>✦ 泰摩拉奇物陳列櫃（強效神眷版） ✦</h1>
+  <p class="subtitle">深水城 · 幸運之塔二樓「星輝迴廊」<br>25% 機率觸發女神玩笑（未中獎），75% 機率開啟歷代英雄留下的強效魔法遺物</p>
+</header>
+
+<div class="cabinet-container">
+  <div class="player-input-group">
+    <label for="playerName">祈禱者名稱：</label>
+    <input type="text" id="playerName" placeholder="例如：多離" value="多離">
+  </div>
+
+  <div class="dice-stage" id="diceStage">
+    <span class="dice-label">1d100 運勢</span>
+    <span class="dice-number" id="diceNumber">--</span>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-pray" id="prayBtn" onclick="startRoll(false)">🙏 潛心祈禱並開啟陳列櫃</button>
+    <button class="btn-reroll" id="rerollBtn" onclick="startRoll(true)">✨ 消耗「泰摩拉的微笑」重骰</button>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-header">
+      <div class="item-name" id="itemName">道具名稱</div>
+      <div class="item-tags">
+        <span class="tag" id="itemRollTag">骰值: --</span>
+        <span class="tag" id="itemRarityTag">稀有度</span>
+      </div>
+    </div>
+    <div class="item-desc" id="itemDesc">道具詳細說明</div>
+    <button class="copy-btn" onclick="copyItemText()">📋 複製道具說明（貼入角色卡）</button>
+  </div>
+</div>
+
+<div class="history-section" id="historySection" style="display: none;">
+  <div class="history-header">
+    <h3>📜 本次祈禱開箱紀錄</h3>
+    <button class="clear-history" onclick="clearHistory()">清除紀錄</button>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<details>
+  <summary>📖 查看陳列櫃完整機率與強效奇物目錄（DM 參考表）</summary>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 15%;">1d100</th>
+        <th style="width: 38%;">強效奇物名稱</th>
+        <th style="width: 27%;">稀有度 / 同調</th>
+        <th style="width: 20%;">機率</th>
+      </tr>
+    </thead>
+    <tbody id="referenceTableBody"></tbody>
+  </table>
+</details>
+
+<script>
+// 強效版獎池資料庫（25% 未中獎 + 10 件強效魔法道具）
+const lootTable = [
+  {
+    min: 1, max: 25,
+    chance: "25%",
+    name: "【銘謝惠顧】女神的俏皮玩笑",
+    rarity: "未中獎（特殊事件）",
+    attunement: "無需同調",
+    color: "var(--rarity-none)",
+    tier: "none",
+    desc: "黃銅鎖「喀噠」一聲彈開，但絲絨墊上空無一物，只放著一張畫著俏皮笑臉的金箔紙條與一枚普通的鍍金巧克力幣，上面寫著：「大獎還在後頭呢，今天的好運先幫你存在下一場冒險裡啦！」（馬科斯會哈哈大笑地拍拍你的肩，並額外送你一瓶《高級治療藥水》當作安慰獎）。"
+  },
+  {
+    min: 26, max: 35,
+    chance: "10%",
+    name: "《泰摩拉的萬金豪賭袋》(Pouch of Radiant Wagers)",
+    rarity: "常見（強效）",
+    attunement: "無需同調",
+    color: "var(--rarity-common)",
+    tier: "common",
+    desc: "一個繡滿金幣與四葉草的絨布錢袋，每日黎明恢復 <b>3 發充能</b>：<ul><li><b>幸運籌碼</b>：你可以隨時從袋中摸出不會消失的純金紀念幣（適合打賞或拋硬幣占卜）。</li><li><b>星火擲幣（1 發充能，動作）</b>：你彈出一枚燃燒著金色聖火的硬幣攻擊 60 呎內一名目標（進行遠程法術攻擊，加值為你的施法屬性或敏捷加值 + 熟練加值），命中造成 <b>2d8 光耀傷害</b>；若此攻擊投出 19 或 20，均視為致命一擊（暴擊）。</li></ul>"
+  },
+  {
+    min: 36, max: 45,
+    chance: "10%",
+    name: "《星風御空披風》(Cloak of Starwind Billowing)",
+    rarity: "常見（強效）",
+    attunement: "無需同調",
+    color: "var(--rarity-common)",
+    tier: "common",
+    desc: "一件織有銀色風紋的藍金披風。你可以用一個附贈動作讓披風鼓滿神聖的順風：<ul><li>你的移動速度本回合 <b>+15 呎</b>，且移動時不會觸發任何借機攻擊。</li><li>在該回合結束前，你獲得等同於步行速度的<b>飛行速度</b>（若回合結束時仍停留在半空中，你會像羽毛般緩緩飄落，不會受到任何墜落傷害）。此飛行效果每日可使用 <b>2 次</b>。</li></ul>"
+  },
+  {
+    min: 46, max: 54,
+    chance: "9%",
+    name: "《操命師之骰》(Die of the Fate-Spinner)",
+    rarity: "非普通（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-uncommon)",
+    tier: "uncommon",
+    desc: "一顆由星界象牙雕成的六面骰，點數鑲嵌著紅寶石。只要你與之同調，當你親自投擲這顆骰子時可自由決定朝上的點數；此外，每日黎明恢復 <b>2 發充能</b>：<ul><li><b>命運賭注（1 發充能，反應）</b>：當 30 呎內一名可見生物（包含你自己）進行攻擊檢定、屬性檢定或豁免檢定前，你可以擲出這顆骰子——若決定為<b>偶數</b>，該次檢定獲得 <b>+1d6 加值</b>；若為<b>奇數</b>，該次檢定承受 <b>-1d6 減值</b>（可自由操縱點數特性在此效果下無效，必須真實擲骰）。</li></ul>"
+  },
+  {
+    min: 55, max: 63,
+    chance: "9%",
+    name: "《賭徒的雙面聖幣》(Sovereign Coin of Dual Fates)",
+    rarity: "非普通（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-uncommon)",
+    tier: "uncommon",
+    desc: "一枚正面刻著太陽女神、反面刻著星辰天平的古老秘銀幣。以一個<b>附贈動作</b>將硬幣彈向空中（擲 1d2 或硬幣決定正反面）：<ul><li><b>正面（太陽）</b>：本回合你的移動速度 <b>+15 呎</b>，且你的下一次攻擊檢定或法術攻擊檢定具有<b>優勢</b>，命中時額外造成 <b>1d8 光耀傷害</b>。</li><li><b>反面（天平）</b>：直到你的下個回合開始前，你獲得 <b>+2 AC</b> 與所有豁免檢定 <b>+2 加值</b>，並立即獲得 <b>1d8+4 點臨時生命值</b>。</li></ul>"
+  },
+  {
+    min: 64, max: 71,
+    chance: "8%",
+    name: "《熾金幸運石》(Greater Stone of Good Luck)",
+    rarity: "非普通（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-uncommon)",
+    tier: "uncommon",
+    desc: "一顆內部流淌著液態金光的星彩瑪瑙。只要將此石帶在身上：<ul><li>你的<b>所有屬性檢定、先攻檢定與豁免檢定皆獲得 +1 加值</b>。</li><li><b>逢凶化吉（每日 1 次）</b>：當你在進行任何豁免檢定失敗時，你可以立即消耗此能力，使該次豁免檢定額外獲得 <b>+5 加值</b>（可能使其直接轉敗為勝）。</li></ul>"
+  },
+  {
+    min: 72, max: 79,
+    chance: "8%",
+    name: "《泰摩拉的璀璨護符》(Talisman of Tymora's Radiance)",
+    rarity: "稀有（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-rare)",
+    tier: "rare",
+    desc: "刻有微笑少女聖像的純金項鍊，每日黎明恢復 <b>3 發充能</b>：<ul><li><b>幸運加護（1 發充能）</b>：當你或 30 呎內一名可見盟友進行攻擊檢定、屬性檢定或豁免檢定並得知結果後，你可以用反應消耗 1 發充能，投擲 <b>1d6 加到該次結果中</b>。</li><li><b>奇蹟逆轉（2 發充能）</b>：當你投出自然骰 1（大失敗）時，可立即消耗 2 發充能，將該次檢定直接改寫為<b>自然骰 20（大成功）</b>。</li></ul>"
+  },
+  {
+    min: 80, max: 86,
+    chance: "7%",
+    name: "《雙星命運指環》(Ring of Twin Fates - Awakened)",
+    rarity: "稀有（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-rare)",
+    tier: "rare",
+    desc: "黃金與秘銀交織的雙環戒指，戒面鑲嵌著一顆璀璨紫水晶。配戴時你的法術攻擊檢定獲得 <b>+1 加值</b>，且每日黎明恢復 <b>2 發充能</b>：<ul><li><b>雙星抉擇（1 發充能）</b>：當你施放任何法術、進行豁免檢定，或啟動時械術士「恢復平衡」時，可消耗 1 發充能同時投擲<b>兩顆 d20</b>，並自由選擇其中一顆作為最終結果（此效果無視優勢與劣勢規則，可與優勢疊加變成三顆挑一顆！）。</li></ul>"
+  },
+  {
+    min: 87, max: 92,
+    chance: "6%",
+    name: "《幸運之刃·星輝》(Starlight Blade of Fortuitous Strikes)",
+    rarity: "稀有（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-rare)",
+    tier: "rare",
+    desc: "劍柄鑲嵌著四葉草翡翠的精鋼武器（可依使用者習慣化為短劍、細劍或匕首），<b>攻擊與傷害檢定獲得 +2 加值</b>，且暴擊範圍擴大為 <b>19–20</b>。<ul><li><b>弄拙成巧（每日 2 次）</b>：當你使用此武器進行攻擊卻未命中（包含投出自然骰 1）時，泰摩拉的眷顧會讓刀鋒以不可思議的角度彈射命中——該次攻擊直接視為<b>自動命中</b>，並額外造成 <b>2d6 光耀傷害</b>。</li></ul>"
+  },
+  {
+    min: 93, max: 97,
+    chance: "5%",
+    name: "《神眷者星辰披風》(Mantle of the Lady's Sovereign Favor)",
+    rarity: "非常稀有（強效）",
+    attunement: "需同調",
+    color: "var(--rarity-veryrare)",
+    tier: "veryrare",
+    desc: "織有星辰金線的華美神聖斗篷。穿戴時你的 <b>AC 與所有豁免檢定獲得 +2 加值</b>，且對恐懼狀態免疫。<ul><li><b>命運干涉（每日 3 次，反應）</b>：當你看到 60 呎內任何生物（包含敵人或盟友）投出 d20 檢定並得知結果後，你可以用反應強制該生物<b>重骰這顆 d20</b>，並由<b>你</b>來決定他必須採用哪一顆骰子的結果！</li></ul>"
+  },
+  {
+    min: 98, max: 100,
+    chance: "3%",
+    name: "《命運編織者聖戒》(Ring of the Weaver's Supreme Fortune)",
+    rarity: "非常稀有（神器級）",
+    attunement: "需同調",
+    color: "var(--rarity-veryrare)",
+    tier: "veryrare",
+    desc: "傳說中由百年前高階女祭司辛羅絲親自祝聖的鎮殿之寶，戒面鑲嵌著一顆流轉著星河的星彩藍寶石。配戴時你的<b>所有豁免檢定獲得 +1 加值</b>，且在死亡豁免檢定上自動成功（投出 10 以上即視為 20）。戒指共有 <b>4 發充能</b>（每日黎明恢復 1d4 發）：<ul><li><b>重塑因果（1 發充能）</b>：當你進行任何 d20 檢定後，可立即重骰並選擇較高結果。</li><li><b>神蹟降臨（2 發充能，反應）</b>：當你或 60 呎內一名可見盟友攻擊未命中、豁免失敗或投出自然骰 1 時，你可以強行改寫命運，將該次結果直接變為<b>「自然骰 20（大成功）」</b>。</li><li><b>女神的微笑光環（3 發充能，附贈動作）</b>：在接下來 1 分鐘內，你周圍 15 呎內的所有盟友進行攻擊檢定與豁免檢定時皆具有<b>優勢</b>。</li></ul>"
+  }
+];
+
+// 初始化參考表格
+const tbody = document.getElementById("referenceTableBody");
+lootTable.forEach(item => {
+  const tr = document.createElement("tr");
+  const rangeStr = `${String(item.min).padStart(2, '0')} – ${String(item.max).padStart(2, '0')}`;
+  tr.innerHTML = `
+    <td><b>${rangeStr}</b></td>
+    <td style="color: ${item.color}; font-weight: bold;">${item.name}</td>
+    <td>${item.rarity} (${item.attunement})</td>
+    <td>${item.chance}</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// Web Audio API 音效系統
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 音效：開啟" : "🔇 音效：靜音";
+}
+
+function playTickSound() {
+  if (!soundEnabled) return;
+  initAudio();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(520 + Math.random() * 200, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.05);
+}
+
+function playResultSound(tier) {
+  if (!soundEnabled) return;
+  initAudio();
+  const now = audioCtx.currentTime;
+
+  if (tier === "none") {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(400, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  } else if (tier === "common" || tier === "uncommon") {
+    [987.77, 1318.51].forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.15, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.5);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.5);
+    });
+  } else {
+    const notes = tier === "veryrare" ? [523.25, 659.25, 783.99, 1046.50, 1318.51] : [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+      gain.gain.setValueAtTime(0.16, now + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.09);
+      osc.stop(now + idx * 0.09 + 0.9);
+    });
+  }
+}
+
+let isRolling = false;
+let currentItem = null;
+let currentRoll = null;
+
+function startRoll(isReroll) {
+  if (isRolling) return;
+  isRolling = true;
+
+  const prayBtn = document.getElementById("prayBtn");
+  const rerollBtn = document.getElementById("rerollBtn");
+  const diceStage = document.getElementById("diceStage");
+  const diceNumber = document.getElementById("diceNumber");
+  const resultCard = document.getElementById("resultCard");
+
+  prayBtn.disabled = true;
+  rerollBtn.disabled = true;
+  diceStage.classList.add("rolling");
+  resultCard.style.display = "none";
+
+  let ticks = 0;
+  const maxTicks = 22;
+  const interval = setInterval(() => {
+    diceNumber.textContent = Math.floor(Math.random() * 100) + 1;
+    playTickSound();
+    ticks++;
+
+    if (ticks >= maxTicks) {
+      clearInterval(interval);
+      finalizeRoll(isReroll);
+    }
+  }, 55);
+}
+
+function finalizeRoll(isReroll) {
+  const finalRoll = Math.floor(Math.random() * 100) + 1;
+  currentRoll = finalRoll;
+  currentItem = lootTable.find(item => finalRoll >= item.min && finalRoll <= item.max);
+
+  const diceStage = document.getElementById("diceStage");
+  const diceNumber = document.getElementById("diceNumber");
+  const prayBtn = document.getElementById("prayBtn");
+  const rerollBtn = document.getElementById("rerollBtn");
+
+  diceStage.classList.remove("rolling");
+  diceNumber.textContent = finalRoll;
+  diceNumber.style.color = currentItem.color;
+
+  playResultSound(currentItem.tier);
+  renderResult(finalRoll, currentItem);
+  addHistory(finalRoll, currentItem, isReroll);
+
+  isRolling = false;
+  prayBtn.disabled = false;
+  rerollBtn.disabled = false;
+  rerollBtn.style.display = isReroll ? "none" : "inline-block";
+}
+
+function renderResult(roll, item) {
+  const card = document.getElementById("resultCard");
+  const nameEl = document.getElementById("itemName");
+  const rollTag = document.getElementById("itemRollTag");
+  const rarityTag = document.getElementById("itemRarityTag");
+  const descEl = document.getElementById("itemDesc");
+
+  card.style.borderColor = item.color;
+  nameEl.textContent = item.name;
+  nameEl.style.color = item.color;
+  rollTag.textContent = `1d100 骰值：${roll}`;
+  rarityTag.textContent = `${item.rarity}｜${item.attunement}`;
+  rarityTag.style.color = item.color;
+  descEl.innerHTML = item.desc;
+
+  card.style.display = "block";
+}
+
+function addHistory(roll, item, isReroll) {
+  const section = document.getElementById("historySection");
+  const list = document.getElementById("historyList");
+  const playerName = document.getElementById("playerName").value.trim() || "無名冒險者";
+
+  section.style.display = "block";
+  const div = document.createElement("div");
+  div.className = "history-item";
+  const rerollBadge = isReroll ? `<span style="color: var(--blue-accent); font-size: 0.8rem;">[泰摩拉的微笑重骰]</span> ` : "";
+  
+  div.innerHTML = `
+    <div>
+      <b>${playerName}</b> ${rerollBadge}擲出了 <b style="color: var(--gold-light);">${roll}</b>
+    </div>
+    <div style="color: ${item.color}; font-weight: bold;">
+      ${item.name}
+    </div>
+  `;
+  list.prepend(div);
+}
+
+function clearHistory() {
+  document.getElementById("historyList").innerHTML = "";
+  document.getElementById("historySection").style.display = "none";
+}
+
+function copyItemText() {
+  if (!currentItem) return;
+  const plainDesc = currentItem.desc.replace(/<li>/g, '\n• ').replace(/<[^>]*>?/gm, '');
+  const textToCopy = `【${currentItem.name}】\n稀有度：${currentItem.rarity}（${currentItem.attunement}）\n效果：${plainDesc}`;
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    const btn = document.querySelector(".copy-btn");
+    const orig = btn.textContent;
+    btn.textContent = "✅ 已複製到剪貼簿！";
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+</script>
+</body>
+</html>
