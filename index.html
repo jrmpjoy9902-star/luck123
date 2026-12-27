@@ -440,12 +440,12 @@
 
 <script>
 // 強效版獎池資料庫
-// 表面區間 (min~max) 呈現給玩家；secretWeight 為實際後台權重（沒中獎、常見、非普通權重偷偷乘以 1.5 倍）
+// 表面區間 (min~max) 呈現給玩家；secretWeight 為實際後台權重（沒中獎、常見、非普通權重偷偷乘以 2 倍）
 const lootTable = [
   {
     min: 1, max: 25,
     displayChance: "25%",
-    secretWeight: 37.5, // 25 * 1.5
+    secretWeight: 50, // 25 * 2
     name: "【銘謝惠顧】女神的俏皮玩笑",
     rarity: "未中獎（特殊事件）",
     attunement: "無需同調",
@@ -456,7 +456,7 @@ const lootTable = [
   {
     min: 26, max: 35,
     displayChance: "10%",
-    secretWeight: 15.0, // 10 * 1.5
+    secretWeight: 20, // 10 * 2
     name: "《泰摩拉的萬金豪賭袋》(Pouch of Radiant Wagers)",
     rarity: "常見（強效）",
     attunement: "無需同調",
@@ -467,7 +467,7 @@ const lootTable = [
   {
     min: 36, max: 45,
     displayChance: "10%",
-    secretWeight: 15.0, // 10 * 1.5
+    secretWeight: 20, // 10 * 2
     name: "《星風御空披風》(Cloak of Starwind Billowing)",
     rarity: "常見（強效）",
     attunement: "無需同調",
@@ -478,7 +478,7 @@ const lootTable = [
   {
     min: 46, max: 54,
     displayChance: "9%",
-    secretWeight: 13.5, // 9 * 1.5
+    secretWeight: 18, // 9 * 2
     name: "《操命師之骰》(Die of the Fate-Spinner)",
     rarity: "非普通（強效）",
     attunement: "需同調",
@@ -489,7 +489,7 @@ const lootTable = [
   {
     min: 55, max: 63,
     displayChance: "9%",
-    secretWeight: 13.5, // 9 * 1.5
+    secretWeight: 18, // 9 * 2
     name: "《賭徒的雙面聖幣》(Sovereign Coin of Dual Fates)",
     rarity: "非普通（強效）",
     attunement: "需同調",
@@ -500,7 +500,7 @@ const lootTable = [
   {
     min: 64, max: 71,
     displayChance: "8%",
-    secretWeight: 12.0, // 8 * 1.5
+    secretWeight: 16, // 8 * 2
     name: "《熾金幸運石》(Greater Stone of Good Luck)",
     rarity: "非普通（強效）",
     attunement: "需同調",
@@ -511,7 +511,7 @@ const lootTable = [
   {
     min: 72, max: 79,
     displayChance: "8%",
-    secretWeight: 8.0, // 保持原權重
+    secretWeight: 8, // 保持原權重
     name: "《泰摩拉的璀璨護符》(Talisman of Tymora's Radiance)",
     rarity: "稀有（強效）",
     attunement: "需同調",
@@ -522,7 +522,7 @@ const lootTable = [
   {
     min: 80, max: 86,
     displayChance: "7%",
-    secretWeight: 7.0, // 保持原權重
+    secretWeight: 7, // 保持原權重
     name: "《雙星命運指環》(Ring of Twin Fates - Awakened)",
     rarity: "稀有（強效）",
     attunement: "需同調",
@@ -533,7 +533,7 @@ const lootTable = [
   {
     min: 87, max: 92,
     displayChance: "6%",
-    secretWeight: 6.0, // 保持原權重
+    secretWeight: 6, // 保持原權重
     name: "《幸運之刃·星輝》(Starlight Blade of Fortuitous Strikes)",
     rarity: "稀有（強效）",
     attunement: "需同調",
@@ -544,7 +544,7 @@ const lootTable = [
   {
     min: 93, max: 97,
     displayChance: "5%",
-    secretWeight: 5.0, // 保持原權重
+    secretWeight: 5, // 保持原權重
     name: "《神眷者星辰披風》(Mantle of the Lady's Sovereign Favor)",
     rarity: "非常稀有（強效）",
     attunement: "需同調",
@@ -555,7 +555,7 @@ const lootTable = [
   {
     min: 98, max: 100,
     displayChance: "3%",
-    secretWeight: 3.0, // 保持原權重
+    secretWeight: 3, // 保持原權重
     name: "《命運編織者聖戒》(Ring of the Weaver's Supreme Fortune)",
     rarity: "非常稀有（神器級）",
     attunement: "需同調",
@@ -793,39 +793,3 @@ function copyItemText() {
 </script>
 </body>
 </html>
-# Original probabilities:
-# none: 25%
-# common (2 items): 10% + 10% = 20%
-# uncommon (3 items): 9% + 9% + 8% = 26%
-# rare (3 items): 8% + 7% + 6% = 21%
-# very rare (2 items): 5% + 3% = 8%
-# Total = 25 + 20 + 26 + 21 + 8 = 100%
-
-# User wants:
-# 1. "25%機會甚麼都沒中獎" -> None = 25% (or part of the 1.5x boost? Wait: "然後 25%機會甚麼都沒中獎(偷偷暗地修改機率 非常見+常見+沒中獎占比多1.5倍)")
-# Let's check both interpretations:
-# Interpretation A: None stays 25%, or None+Common+Uncommon is boosted by 1.5x?
-# Wait: Originally None(25) + Common(20) + Uncommon(26) = 71%. 71 * 1.5 = 106.5% (> 100%, impossible!).
-# What if it means weighted probability where (None + Common + Uncommon) weights are multiplied by 1.5x relative to Rare + Very Rare?
-# Let's calculate!
-# Original weights:
-# None: 25 * 1.5 = 37.5
-# Common: 20 * 1.5 = 30
-# Uncommon: 26 * 1.5 = 39
-# Rare: 21 * 1 = 21
-# Very Rare: 8 * 1 = 8
-# Total weight = 37.5 + 30 + 39 + 21 + 8 = 135.5
-# Normalized:
-# None: 37.5 / 135.5 = 27.67% (~28%)
-# Common: 30 / 135.5 = 22.14% (~22%)
-# Uncommon: 39 / 135.5 = 28.78% (~29%)
-# Rare: 21 / 135.5 = 15.50% (~15%)
-# Very Rare: 8 / 135.5 = 5.90% (~6%)
-# Sum: 28 + 22 + 29 + 15 + 6 = 100%!
-# Wait: what if "25%機會甚麼都沒中獎" is fixed at 25%, and Common + Uncommon are boosted so that (None + Common + Uncommon) is ~1.5x of before, or weighted 1.5x while keeping None around 25-28%?
-# Let's check: if None = 28%, Common = 22% (11% + 11%), Uncommon = 29% (10% + 10% + 9%), Rare = 15% (6% + 5% + 4%), Very Rare = 6% (4% + 2%).
-# Let's check exact ratios!
-print("28 + 22 + 29 + 15 + 6 =", 28+22+29+15+6)
-# Look at how clean that is:
-# Surface display (what players see in the table): 01-25 (25%) no prize, etc.
-# Secret actual weight in JS: None, Common, Uncommon weights multiplied by 1.5x!
